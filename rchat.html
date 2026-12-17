@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio Live Chat 728x486</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            background: transparent;
+            font-family: Arial, sans-serif; color: #e0e0e0;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* 🖥️ ΕΛΑΣΤΙΚΟ ΚΟΝΤΕΙΝΕΡ 728x486 ΠΟΥ ΠΡΟΣΑΡΜΟΖΕΤΑΙ ΣΕ ΚΙΝΗΤΑ & PC */
+        #chat-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 728px;
+            height: 100vh;
+            max-height: 486px;
+            background: transparent;
+            background-size: cover;
+            background-position: center;
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(0, 255, 204, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 📻 ΕΠΑΝΩ ΜΠΑΡΑ: LIVE RADIO PLAYER & ADMIN CONTROLS */
+        #top-radio-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 12px;
+            background: rgba(10, 14, 20, 0.55);
+            backdrop-filter: blur(4px);
+            border-bottom: 1px solid rgba(0, 255, 204, 0.3);
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .radio-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #radio-play-btn {
+            background: #00ffcc;
+            color: #000;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.6);
+            transition: transform 0.15s;
+        }
+        #radio-play-btn:hover { transform: scale(1.08); }
+
+        #radio-volume {
+            width: 70px;
+            accent-color: #00ffcc;
+            cursor: pointer;
+        }
+
+        /* 📐 ΚΥΡΙΟ ΣΩΜΑ: ΑΡΙΣΤΕΡΑ ΜΗΝΥΜΑΤΑ + ΔΕΞΙΑ ΛΙΣΤΑ ΧΡΗΣΤΩΝ (XAT STYLE) */
+        #main-body {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            background: transparent;
+        }
+
+        /* 💬 ΑΡΙΣΤΕΡΗ ΣΤΗΛΗ (ΜΗΝΥΜΑΤΑ + ΠΕΔΙΟ ΓΡΑΦΗΣ) */
+        #left-chat-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: transparent;
+            border-right: 1px solid rgba(0, 255, 204, 0.25);
+        }
+
+        #chat-messages {
+            flex: 1;
+            background: transparent;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+        }
+
+        /* 👥 ΔΕΞΙΑ ΣΤΗΛΗ (ΛΙΣΤΑ ΧΡΗΣΤΩΝ ONLINE) */
+        #right-users-column {
+            width: 185px;
+            display: flex;
+            flex-direction: column;
+            background: rgba(10, 14, 20, 0.35);
+            backdrop-filter: blur(3px);
+            flex-shrink: 0;
+        }
+
+        #users-header {
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #00ffcc;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-shadow: 0 0 5px rgba(0, 255, 204, 0.5);
+        }
+
+        #users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .user-list-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .user-list-item:hover {
+            background: rgba(0, 255, 204, 0.15);
+            border-color: rgba(0, 255, 204, 0.4);
+        }
+
+        .user-avatar-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ffcc;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        /* 🎛️ ΖΩΝΗ ΕΙΣΑΓΩΓΗΣ ΜΗΝΥΜΑΤΟΣ */
+        #input-area {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            background: rgba(10, 14, 20, 0.6);
+            backdrop-filter: blur(4px);
+            border-top: 1px solid rgba(0, 255, 204, 0.25);
+        }
+
+        .input-row { display: flex; gap: 5px; align-items: center; }
+
+        input[type="text"] {
+            padding: 8px 10px;
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            border-radius: 5px;
+            background: rgba(20, 25, 32, 0.8);
+            color: #fff;
+            font-size: 14px;
+            width: 100%;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: #00ffcc; }
+
+        /* 🪪 ΠΑΡΑΘΥΡΟ ΕΠΙΛΟΓΗΣ ΟΝΟΜΑΤΟΣ & AVATAR (MODAL) */
+        #profile-modal {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 8, 12, 0.88);
+            backdrop-filter: blur(6px);
+            z-index: 999999;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-card {
+            background: rgba(20, 26, 35, 0.95);
+            border: 1px solid #00ffcc;
+            border-radius: 10px;
+            padding: 16px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.3);
+            text-align: center;
+        }
+        .avatar-choices {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        .avatar-opt {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 2px solid #444;
+            background: #1c222b;
+            font-size: 20px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .avatar-opt.selected, .avatar-opt:hover {
+            border-color: #00ffcc;
+            transform: scale(1.12);
+            box-shadow: 0 0 8px #00ffcc;
+        }
+
+        /* 🖼️ ΠΑΡΑΘΥΡΟ GIF */
+        #gif-popup-panel {
+            display: none;
+            position: absolute;
+            bottom: 58px;
+            left: 10px;
+            right: 195px;
+            background: rgba(20, 24, 31, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 204, 0.4);
+            border-radius: 8px;
+            padding: 8px;
+            max-height: 130px;
+            overflow-y: auto;
+            z-index: 99999 !important;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.6);
+        }
+        .gif-grid { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .gif-item { width: 52px; height: 52px; object-fit: cover; border-radius: 4px; cursor: pointer; border: 1px solid #444; }
+        .gif-item:hover { transform: scale(1.1); border-color: #00ffcc; }
+
+        /* 🔍 LIGHTBOX & ❤️ REACTIONS */
+        #image-viewer-popup {
+            display: none; position: fixed; z-index: 1000000 !important;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center; align-items: center;
+        }
+        #image-viewer-popup img { max-width: 90%; max-height: 80%; border-radius: 8px; border: 1px solid #00ffcc; }
+        .floating-reaction {
+            position: fixed; bottom: 20px; font-size: 24px; pointer-events: none;
+            z-index: 999999 !important; animation: flyUpAndFade 3s ease-out forwards;
+        }
+        @keyframes flyUpAndFade {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            15% { opacity: 1; transform: translateY(-30px) scale(1.3); }
+            100% { transform: translateY(-90vh) scale(0.8) translateX(var(--random-x, 20px)); opacity: 0; }
+        }
+        img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+
+        /* 📱 ΠΡΟΣΑΡΜΟΓΗ ΓΙΑ ΚΙΝΗΤΑ (ΟΤΑΝ ΤΟ ΠΛΑΤΟΣ ΕΙΝΑΙ ΜΙΚΡΟΤΕΡΟ ΑΠΟ 540px) */
+        @media (max-width: 540px) {
+            #chat-wrapper { max-height: 100vh; border-radius: 0; border: none; }
+            #right-users-column { width: 115px; }
+            .user-list-item { font-size: 11px; padding: 3px 4px; }
+            #gif-popup-panel { right: 120px; }
+            #radio-volume { width: 45px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="image-viewer-popup" onclick="this.style.display='none'">
+    <img id="viewer-img" src="" alt="Μεγέθυνση">
+    <div style="position: absolute; top: 15px; right: 20px; color: white; font-size: 24px; font-weight: bold; cursor: pointer;">×</div>
+🎙️ Καλώς ήρθατε στο Live Chat!
+Γράψτε το Όνομα (Nickname) και διαλέξτε εικονίδιο για να γράψετε:
+Επιλέξτε εικονίδιο ή ανεβάστε δικό σας:
+
+🎧
+🎤
+🎵
+🔥
+❤️
+⭐
+😎
+🦋
+📷 Φωτογραφία από συσκευή
+
+
+ΕΙΣΟΔΟΣ ΣΤΟ CHAT
+
+
+📻 LIVE RADIO (Πατήστε Play)
+👤 Προφίλ
+
+
+Σύνδεση...
+<!-- 🖼️ ΠΑΡΑΘΥΡΟ GIF -->
+            <div id="gif-popup-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px solid #333; padding-bottom: 3px;">
+                    <span style="color: #00ffcc; font-size: 11px; font-weight: bold; font-style: italic;">🎬 Επιλέξτε GIF ή Φωτογραφία:</span>
+                    <button type="button" onclick="toggleGifPanel()" style="background: #c0392b; color: white; border: none; padding: 2px 8px; border-radius: 3px; cursor: pointer; font-size: 10px; font-weight: bold;">X</button>
+                </div>
+                <div class="gif-grid">
+                    <!-- 💡 Εδώ επικολλήστε τα <img src="..." class="gif-item"> από το παλιό σας αρχείο -->
+                    <img src="https://cbox.im/i/L9CAZ.gif" class="gif-item">
+                    <img src="https://cbox.im/i/timpH.gif" class="gif-item">
+                    <img src="https://cbox.im/i/9LTtz.gif" class="gif-item">
+                </div>
+            </div>
+
+            <!-- 🎛️ ΖΩΝΗ ΕΙΣΑΓΩΓΗΣ ΜΗΝΥΜΑΤΟΣ -->
+            <div id="input-area">
+                <div id="private-mode-bar" style="display: none; background: rgba(142, 68, 173, 0.35); border: 1px solid #ff007f; border-radius: 4px; padding: 3px 8px; justify-content: space-between; align-items: center; font-size: 12px; color: #ff66b2; font-weight: bold;">
+                    <span id="private-target-label">🔒 Πριβέ προς: Χρήστης</span>
+                    <button type="button" onclick="cancelPrivateChat()" style="background: #c0392b; color: white; border: none; border-radius: 3px; padding: 1px 6px; cursor: pointer; font-size: 11px; font-weight: bold;">X</button>
+                </div>
+
+                <div class="input-row">
+                    <button id="voice-btn" style="background: #c0392b !important; color: white; width: 38px; min-width: 38px; height: 36px; border-radius: 5px; border: none; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer;" disabled>🎙️</button>
+                    
+                    <button type="button" id="upload-img-btn" title="Ανέβασμα Εικόνας ή GIF" style="background: #16a085 !important; color: white; width: 38px; min-width: 38px; height: 36px; border-radius: 5px; border: none; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer;" disabled>📷</button>
+                    <input type="file" id="image-upload-input" accept="image/png, image/jpeg, image/gif, image/webp" style="display: none;">
+
+                    <div style="position: relative; flex: 1; display: flex; align-items: center;">
+                        <input type="text" id="chat-message" placeholder="Πατήστε εδώ για να γράψετε..." disabled autocomplete="off" style="padding-right: 54px;">
+                        <button type="button" id="gif-panel-btn" title="GIF & Photos" style="position: absolute; right: 26px; background: none; border: none; color: #00ffcc; cursor: pointer; font-size: 18px; padding: 0;">😊</button>
+                        <button type="button" id="reaction-heart-btn" title="Στείλτε Αγάπη!" style="position: absolute; right: 4px; background: none; border: none; color: #ff007f; cursor: pointer; font-size: 18px; padding: 0;">❤️</button>
+                    </div>
+                
+                    <button id="chat-send" style="background: #2980b9 !important; color: white; width: 48px; min-width: 48px; padding: 0; height: 36px; border-radius: 5px; border: none; font-size: 11px; font-weight: bold; cursor: pointer;" disabled>SEND</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 👥 ΔΕΞΙΑ ΣΤΗΛΗ: ΖΩΝΤΑΝΟΙ ΧΡΗΣΤΕΣ -->
+        <div id="right-users-column">
+            <div id="users-header">
+                <span>👥 ΧΡΗΣΤΕΣ</span>
+                <span id="user-counter">0</span>
+            </div>
+            <div id="users-list"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
+<script>
+    // =========================================================================
+    // 🎨 ΠΕΔΙΟ ΕΙΚΟΝΑΣ BACKGROUND: Βάλτε link εικόνας μέσα στα εισαγωγικά
+    // ή αφήστε το "" για 100% Transparent φόντο!
+    // =========================================================================
+    const CUSTOM_BG_IMAGE = ""; 
+
+    const chatWrapper = document.getElementById('chat-wrapper');
+    if (CUSTOM_BG_IMAGE && CUSTOM_BG_IMAGE.trim() !== "") {
+        chatWrapper.style.backgroundImage = `url('${CUSTOM_BG_IMAGE}')`;
+    }
+
+    const socket = io('https://panagiotis-live-chat.onrender.com/');
+    const soundSend = new Audio('https://www.myinstants.com/media/sounds/magic-fairy.mp3'); 
+    const soundReceive = new Audio('https://www.myinstants.com/media/sounds/ding-sound-effect_2.mp3'); 
+    const soundJoin = new Audio('https://www.myinstants.com/media/sounds/xat-notification-sound.mp3');   
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isAdmin = urlParams.get('admin') === 'true';
+    const myUserId = 'user_' + Math.random().toString(36).substr(2, 9);
+
+    const colors = ['#00ffcc', '#00ff66', '#ffff00', '#ff007f', '#ff9900', '#cc00ff', '#33ccff', '#ff3333', '#1abc9c'];
+    const userColor = colors[Math.floor(Math.random() * colors.length)];
+
+    // 👤 ΣΤΟΙΧΕΙΑ ΠΡΟΦΙΛ ΧΡΗΣΤΗ (Αποθηκεύονται ώστε να μη τα ξαναγράφει αν δεν θέλει)
+    let myUsername = localStorage.getItem('radio_chat_username') || "";
+    let myAvatar = localStorage.getItem('radio_chat_avatar') || "🎧";
+
+    const messagesContainer = document.getElementById('chat-messages');
+    const statusContainer = document.getElementById('connection-status');
+    const messageInput = document.getElementById('chat-message');
+    const sendButton = document.getElementById('chat-send');
+    const voiceButton = document.getElementById('voice-btn');
+    const uploadImgButton = document.getElementById('upload-img-btn');
+
+    // 📻 LIVE RADIO PLAYER CONTROLS
+    const radioAudio = document.getElementById('live-radio-audio');
+    const radioPlayBtn = document.getElementById('radio-play-btn');
+    const radioStatusText = document.getElementById('radio-status-text');
+    const radioVolume = document.getElementById('radio-volume');
+    let isRadioPlaying = false;
+
+    radioAudio.volume = 0.8;
+    radioVolume.addEventListener('input', () => { radioAudio.volume = radioVolume.value; });
+
+    radioPlayBtn.addEventListener('click', () => {
+        if (!isRadioPlaying) {
+            radioStatusText.innerText = "⏳ Σύνδεση με Ραδιόφωνο...";
+            radioAudio.play().then(() => {
+                isRadioPlaying = true;
+                radioPlayBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                radioStatusText.innerText = "🔴 LIVE ON AIR";
+                radioStatusText.style.color = "#ff3366";
+            }).catch(err => {
+                radioStatusText.innerText = "⚠️ Πατήστε ξανά Play";
+            });
+        } else {
+            radioAudio.pause();
+            isRadioPlaying = false;
+            radioPlayBtn.innerHTML = '<i class="fas fa-play"></i>';
+            radioStatusText.innerText = "📻 LIVE RADIO (Παύση)";
+            radioStatusText.style.color = "#00ffcc";
+        }
+    });
+
+    // 🪪 ΔΙΑΧΕΙΡΙΣΗ ΠΡΟΦΙΛ (ΟΝΟΜΑ & AVATAR)
+    function openProfileModal() {
+        document.getElementById('modal-username-input').value = myUsername;
+        document.getElementById('profile-modal').style.display = 'flex';
+        document.getElementById('modal-username-input').focus();
+    }
+
+    function syncUserWithServer() {
+        socket.emit('register-user', {
+            userId: myUserId,
+            name: myUsername || 'Επισκέπτης',
+            avatar: myAvatar,
+            color: userColor,
+            isAdmin: isAdmin
+        });
+    }
+
+    function saveUserProfile() {
+        const inputVal = document.getElementById('modal-username-input').value.trim();
+        if (!inputVal) {
+            alert("Παρακαλώ γράψτε ένα Όνομα ή Nickname!");
+            return;
+        }
+        myUsername = inputVal;
+        localStorage.setItem('radio_chat_username', myUsername);
+        localStorage.setItem('radio_chat_avatar', myAvatar);
+        document.getElementById('profile-modal').style.display = 'none';
+        messageInput.placeholder = `Γράψτε μήνυμα ως ${myUsername}...`;
+        syncUserWithServer();
+        messageInput.focus();
+    }
+
+    // Επιλογή έτοιμου emoji avatar
+    document.querySelectorAll('.avatar-opt').forEach(opt => {
+        opt.addEventListener('click', function() {
+            document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+            this.classList.add('selected');
+            myAvatar = this.getAttribute('data-avatar');
+            document.getElementById('custom-avatar-preview').style.display = 'none';
+        });
+    });
+
+    // Επιλογή φωτογραφίας από συσκευή για avatar (συμπιεσμένη σε 64x64)
+    document.getElementById('avatar-file-input').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 64; canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, 64, 64);
+                myAvatar = canvas.toDataURL('image/jpeg', 0.8);
+                document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+                const prev = document.getElementById('custom-avatar-preview');
+prev.innerHTML = <img src="${myAvatar}" style="width:40px;height:40px;border-radius:50%;border:2px solid #00ffcc;">;
+prev.style.display = 'flex';
+};
+img.src = e.target.result;
+};
+reader.readAsDataURL(file);
+});
+// 🔒 Ζητάει υποχρεωτικά όνομα αν κάποιος πάει να γράψει χωρίς να έχει βάλει
+messageInput.addEventListener('focus', () => {
+if (!myUsername) {
+messageInput.blur();
+openProfileModal();
+}
+});
+// 🔒 ΠΡΙΒΕ & BAN / UNBAN
+let privateTargetId = null;
+let privateTargetName = null;
+function startPrivateChat(targetId, targetName) {
+if (targetId === myUserId) return;
+if (!myUsername) { openProfileModal(); return; }
+privateTargetId = targetId;
+privateTargetName = targetName;
+document.getElementById('private-target-label').innerText = 🔒 Πριβέ προς: ${targetName};
+document.getElementById('private-mode-bar').style.display = 'flex';
+messageInput.placeholder = Πριβέ μήνυμα σε ${targetName}...;
+messageInput.focus();
+}
+function cancelPrivateChat() {
+privateTargetId = null;
+privateTargetName = null;
+document.getElementById('private-mode-bar').style.display = 'none';
+messageInput.placeholder = myUsername ? Γράψτε μήνυμα ως ${myUsername}... : 'Γράψτε μήνυμα...';
+}
+if (isAdmin) {
+document.getElementById('admin-unban-container').innerHTML = <button type="button" style="background: #27ae60; color: white; border: none; border-radius: 4px; padding: 3px 8px; font-size: 10px; font-weight: bold; cursor: pointer;" onclick="if(confirm('Ξεμπλοκάρισμα όλων;')) socket.emit('send-message', { type: 'unban-all' })">🔓 UNBAN ALL</button>;
+}
+function applyBanLock() {
+localStorage.setItem('radio_chat_banned', 'true');
+statusContainer.innerHTML = '🚫 Έχετε αποκλειστεί από το Chat!';
+statusContainer.style.color = '#ff3333';
+messageInput.disabled = true;
+sendButton.disabled = true;
+voiceButton.disabled = true;
+if (uploadImgButton) uploadImgButton.disabled = true;
+}
+function removeBanLock() {
+localStorage.removeItem('radio_chat_banned');
+statusContainer.innerHTML = '🟢 Live Chat Συνδέθηκε!';
+statusContainer.style.color = '#2ecc71';
+messageInput.disabled = false;
+sendButton.disabled = false;
+if (uploadImgButton) uploadImgButton.disabled = false;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) voiceButton.disabled = false;
+}
+if (localStorage.getItem('radio_chat_banned') === 'true' && !isAdmin) applyBanLock();
+let mediaRecorder = null; let audioChunks = [];
+function renderAvatarHTML(avatarStr) {
+if (avatarStr && avatarStr.startsWith('data:image')) {
+return <img src="${avatarStr}" class="user-avatar-badge">;
+}
+return <span class="user-avatar-badge">${avatarStr || '🎧'}</span>;
+}
+// 👥 ΕΝΗΜΕΡΩΣΗ ΔΕΞΙΑΣ ΛΙΣΤΑΣ ΧΡΗΣΤΩΝ
+let lastUserCount = 0;
+socket.on('user-list', (users) => {
+const listEl = document.getElementById('users-list');
+const counterEl = document.getElementById('user-counter');
+if (counterEl) counterEl.innerText = users.length;
+if (users.length > lastUserCount && lastUserCount !== 0) {
+soundJoin.play().catch(e => {});
+}
+lastUserCount = users.length;
+if (!listEl) return;
+listEl.innerHTML = '';
+users.forEach(u => {
+const item = document.createElement('div');
+item.className = 'user-list-item';
+const crown = u.isAdmin ? '👑 ' : '';
+const safeName = u.name.replace(/'/g, "\'");
+item.innerHTML = ${renderAvatarHTML(u.avatar)}<span style="color: ${u.color}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${crown}${u.name}</span>;
+item.title = u.userId === myUserId ? "Εσείς" : "Πατήστε για Πριβέ Μήνυμα";
+item.onclick = () => startPrivateChat(u.userId, safeName);
+listEl.appendChild(item);
+});
+});
+function linkify(text) {
+var urlPattern = /(\b(https?|ftp|file)://[-A-Z0-9+&@#/%?=~|!:,.;]*[-A-Z0-9+&@#/%=~|])/ig;
+return text.replace(urlPattern, function(url) {
+var u = url.toLowerCase();
+if (u.includes('.jpg') || u.includes('.jpeg') || u.includes('.png') || u.includes('.gif') || u.includes('.webp')) {
+return '';
+}
+var videoId = "";
+var regExp = /^.(youtu.be/|v/|u/\w/|embed/|watch?v=|&v=|shorts/)([^#&?]).*/;
+var match = url.match(regExp);
+if (match && match[2] && match[2].length === 11) videoId = match[2];
+if (videoId && videoId.length === 11) {
+var uniqueId = 'yt_' + Math.random().toString(36).substr(2, 9);
+var thumbUrl = "youtube.com" + videoId + "/hqdefault.jpg";
+return '' +
+'' +
+'' +
+'' +
+'' +
+'';
+}
+return '' + url + '';
+});
+}
+function embedYoutubeVideo(vId, elementId) {
+var previewBox = document.getElementById(elementId);
+if (previewBox) {
+var iframeUrl = "youtube-nocookie.com" + vId + "?autoplay=1&playsinline=1";
+previewBox.innerHTML = '';
+previewBox.style.cursor = "default";
+previewBox.removeAttribute("onclick");
+}
+}
+socket.on('connect', () => {
+syncUserWithServer();
+if (localStorage.getItem('radio_chat_banned') === 'true' && !isAdmin) { applyBanLock(); return; }
+statusContainer.innerHTML = '🟢 Live Chat Συνδέθηκε!';
+statusContainer.style.color = '#2ecc71';
+messageInput.disabled = false;
+sendButton.disabled = false;
+if (uploadImgButton) uploadImgButton.disabled = false;
+if (myUsername) messageInput.placeholder = Γράψτε μήνυμα ως ${myUsername}...;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { voiceButton.disabled = false; setupVoiceRecording(); }
+});
+function setupVoiceRecording() {
+navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+mediaRecorder = new MediaRecorder(stream);
+mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+mediaRecorder.onstop = () => {
+if (!myUsername) { openProfileModal(); return; }
+const audioBlob = new Blob(audioChunks, { type: 'audio/webm' }); audioChunks = [];
+const reader = new FileReader(); reader.readAsDataURL(audioBlob);
+reader.onloadend = () => socket.emit('send-message', { isVoice: true, messageId: 'msg_'+Math.random().toString(36).substr(2,9), name: myUsername, avatar: myAvatar, message: reader.result, color: userColor, userId: myUserId, targetUserId: privateTargetId, targetName: privateTargetName });
+};
+}).catch(err => console.log(err));
+voiceButton.addEventListener('mousedown', () => { if(!myUsername){openProfileModal();return;} if(mediaRecorder && mediaRecorder.state==='inactive') { audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; } });
+window.addEventListener('mouseup', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
+voiceButton.addEventListener('touchstart', (e) => { e.preventDefault(); if(!myUsername){openProfileModal();return;} audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; });
+voiceButton.addEventListener('touchend', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
+}
+socket.on('receive-message', (data) => {
+if (data.type === 'delete-message') { const el = document.getElementById(data.messageId); if(el) el.remove(); return; }
+if (data.type === 'ban-user') {
+document.querySelectorAll([data-user-id="${data.targetUserId}"]).forEach(msg => msg.remove());
+if (data.targetUserId === myUserId && !isAdmin) applyBanLock();
+return;
+}
+if (data.type === 'unban-all') {
+if (localStorage.getItem('radio_chat_banned') === 'true') removeBanLock();
+return;
+}
+if (document.getElementById(data.messageId)) return;
+if (data.message === '[REACTION_FAIRY_MAGIC]') {
+soundSend.play().catch(e => {});
+const items = ['❤️', '💖', '🌸', '🌹', '💕', '✨', '🌺'];
+for (let i = 0; i < 18; i++) {
+setTimeout(() => {
+const el = document.createElement('div');
+el.className = 'floating-reaction';
+el.innerText = items[Math.floor(Math.random() * items.length)];
+el.style.left = (Math.floor(Math.random() * (window.innerWidth - 60)) + 30) + 'px';
+el.style.setProperty('--random-x', (Math.random() * 100 - 50) + 'px');
+el.style.fontSize = (Math.random() * 12 + 20) + 'px';
+document.body.appendChild(el);
+setTimeout(() => el.remove(), 3000);
+}, i * 80);
+}
+return;
+}
+const msgEl = document.createElement('div');
+msgEl.id = data.messageId;
+msgEl.setAttribute('data-user-id', data.userId);
+msgEl.style.marginBottom = '8px';
+msgEl.style.display = 'flex';
+msgEl.style.flexDirection = 'column';
+let privateBadge = '';
+if (data.targetUserId) {
+msgEl.style.background = 'rgba(142, 68, 173, 0.3)';
+msgEl.style.borderLeft = '3px solid #ff007f';
+msgEl.style.padding = '5px 8px';
+msgEl.style.borderRadius = '6px';
+const labelText = (data.userId === myUserId) ? 🔒 Πριβέ προς ${data.targetName} : 🔒 Πριβέ από;
+privateBadge = <span style="color: #ff66b2; font-size: 11px; margin-bottom: 2px;">${labelText}</span>;
+}
+let delBtn = isAdmin ? <button style="background:#c0392b;color:white;height:18px;padding:0 5px;margin-right:3px;border:none;border-radius:3px;cursor:pointer;font-size:10px;" onclick="socket.emit('send-message',{type:'delete-message',messageId:'${data.messageId}'})">X</button><button style="background:#8e44ad;color:white;height:18px;padding:0 5px;margin-right:5px;border:none;border-radius:3px;cursor:pointer;font-size:9px;font-weight:bold;" onclick="if(confirm('Αποκλεισμός χρήστη ${data.name};')) socket.emit('send-message',{type:'ban-user',targetUserId:'${data.userId}'})">BAN</button> : '';
+const safeName = data.name.replace(/'/g, "\'");
+const headerRow = <div style="display:flex; align-items:center; gap:6px;">${delBtn}${renderAvatarHTML(data.avatar)}<strong style="color:${data.color || '#00ffcc'}; cursor: pointer;" title="Πατήστε για Πριβέ" onclick="startPrivateChat('${data.userId}', '${safeName}')">${data.name}:</strong></div>;
+if (data.isVoice) {
+msgEl.innerHTML = ${privateBadge}${headerRow}<audio controls style="max-width:190px;height:30px;margin-top:4px;" src="${data.message}"></audio>;
+} else if (data.isImage) {
+msgEl.innerHTML = ${privateBadge}${headerRow}<img src="${data.message}" style="max-width: 100%; max-height: 170px; border-radius: 8px; margin-top: 5px; border: 1px solid #444; cursor: pointer; align-self: flex-start;" onclick="zoomImage(this.src)" />;
+} else {
+msgEl.innerHTML = ${privateBadge}<div style="display:flex; align-items:flex-start; gap:6px; flex-wrap:wrap;">${delBtn}${renderAvatarHTML(data.avatar)}<strong style="color:${data.color || '#00ffcc'}; cursor: pointer;" onclick="startPrivateChat('${data.userId}', '${safeName}')">${data.name}:</strong> <span style="color: #ffff00; font-style: italic; word-break: break-word;">${linkify(data.message)}</span></div>;
+}
+messagesContainer.appendChild(msgEl);
+messagesContainer.scrollTop = messagesContainer.scrollHeight;
+if(data.userId !== myUserId) soundReceive.play().catch(e=>'');
+});
+function sendMessage() {
+if (!myUsername) { openProfileModal(); return; }
+const text = messageInput.value.trim();
+if (text === '') return;
+soundSend.play().catch(e => {});
+socket.emit('send-message', {
+messageId: 'msg_' + Math.random().toString(36).substr(2, 9),
+name: myUsername,
+avatar: myAvatar,
+message: text,
+color: userColor,
+userId: myUserId,
+targetUserId: privateTargetId,
+targetName: privateTargetName
+});
+messageInput.value = '';
+}
+function sendUploadedImage(base64Data) {
+if (!myUsername) { openProfileModal(); return; }
+soundSend.play().catch(e => {});
+socket.emit('send-message', {
+isImage: true,
+messageId: 'msg_' + Math.random().toString(36).substr(2, 9),
+name: myUsername,
+avatar: myAvatar,
+message: base64Data,
+color: userColor,
+userId: myUserId,
+targetUserId: privateTargetId,
+targetName: privateTargetName
+});
+}
+sendButton.addEventListener('click', sendMessage);
+messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+function toggleGifPanel() {
+const panel = document.getElementById('gif-popup-panel');
+panel.style.display = (panel.style.display === 'none' || panel.style.display === '') ? 'block' : 'none';
+}
+function insertGifLink(gifUrl) {
+if (!myUsername) { openProfileModal(); return; }
+messageInput.value = gifUrl;
+document.getElementById('gif-popup-panel').style.display = 'none';
+sendMessage();
+}
+function zoomImage(srcUrl) {
+document.getElementById('viewer-img').src = srcUrl;
+document.getElementById('image-viewer-popup').style.display = 'flex';
+}
+document.addEventListener("DOMContentLoaded", () => {
+const fileInput = document.getElementById('image-upload-input');
+uploadImgButton.addEventListener('click', (e) => {
+e.preventDefault();
+if (!myUsername) { openProfileModal(); return; }
+if (!uploadImgButton.disabled) fileInput.click();
+});
+fileInput.addEventListener('change', function() {
+const file = this.files[0];
+if (!file) return;
+if (file.type === 'image/gif') {
+if (file.size > 2 * 1024 * 1024) { alert('Το GIF είναι πολύ μεγάλο (μέγιστο 2MB).'); this.value = ''; return; }
+const reader = new FileReader();
+reader.onload = (e) => sendUploadedImage(e.target.result);
+reader.readAsDataURL(file);
+} else {
+const reader = new FileReader();
+reader.onload = (e) => {
+const img = new Image();
+img.onload = () => {
+const canvas = document.createElement('canvas');
+const MAX_WIDTH = 600;
+let width = img.width, height = img.height;
+if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+canvas.width = width; canvas.height = height;
+canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+sendUploadedImage(canvas.toDataURL('image/jpeg', 0.75));
+};
+img.src = e.target.result;
+};
+reader.readAsDataURL(file);
+}
+this.value = '';
+});
+document.getElementById('gif-panel-btn').addEventListener('click', (e) => { e.preventDefault(); toggleGifPanel(); });
+document.getElementById('reaction-heart-btn').addEventListener('click', (e) => {
+e.preventDefault();
+socket.emit('send-message', { messageId: 'react_' + Math.random().toString(36).substr(2, 9), name: 'System', message: '[REACTION_FAIRY_MAGIC]', color: userColor, userId: myUserId });
+});
+document.querySelectorAll('.gif-grid .gif-item').forEach((img) => {
+img.addEventListener('click', function(e) { e.preventDefault(); insertGifLink(this.src); });
+});
+});
+window.addEventListener('dragstart', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => e.preventDefault());
+window.addEventListener('dragover', (e) => e.preventDefault());
+</script>  
+</body>
+</html>
