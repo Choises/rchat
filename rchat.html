@@ -616,7 +616,7 @@
         });
     });
 
-    function linkify(text) {
+        function linkify(text) {
         var urlPattern = /(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/ig;
         return text.replace(urlPattern, function(url) {
             var u = url.toLowerCase();
@@ -629,7 +629,7 @@
             if (match && match[2] && match[2].length === 11) videoId = match[2];
             if (videoId && videoId.length === 11) {
                 var uniqueId = 'yt_' + Math.random().toString(36).substr(2, 9);
-                var thumbUrl = "https://youtube.com" + videoId + "/hqdefault.jpg";
+                var thumbUrl = "https://youtube.com" + "/vi/" + videoId + "/hqdefault.jpg";
                 return '<div class="yt-preview-box" id="' + uniqueId + '" style="margin-top: 8px; position: relative; border-radius: 8px; overflow: hidden; border: 1px solid rgba(0, 255, 204, 0.4); box-shadow: 0 0 10px rgba(0, 255, 204, 0.2); cursor: pointer; max-width: 100%; width: 100%; aspect-ratio: 4/3;" onclick="embedYoutubeVideo(\'' + videoId + '\', \'' + uniqueId + '\')">' +
                             '<img src="' + thumbUrl + '" style="width: 100%; height: 100%; display: block; object-fit: cover;">' +
                             '<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 2px solid #00ffcc; box-shadow: 0 0 12px #00ffcc;">' +
@@ -644,7 +644,7 @@
     function embedYoutubeVideo(vId, elementId) {
         var previewBox = document.getElementById(elementId);
         if (previewBox) {
-            var iframeUrl = "https://youtube-nocookie.com" + vId + "?autoplay=1&playsinline=1";
+            var iframeUrl = "https://youtube-nocookie.com" + "/embed/" + vId + "?autoplay=1&playsinline=1";
             previewBox.innerHTML = '<iframe src="' + iframeUrl + '" style="width: 100%; height: 100%; border: none; display: block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
             previewBox.style.cursor = "default";
             previewBox.removeAttribute("onclick");
@@ -674,6 +674,72 @@
                 reader.onloadend = () => socket.emit('send-message', { isVoice: true, messageId: 'msg_'+Math.random().toString(36).substr(2,9), name: myUsername, avatar: myAvatar, message: reader.result, color: userColor, userId: myUserId, targetUserId: privateTargetId, targetName: privateTargetName });
             };
         }).catch(err => console.log(err));
+
+        voiceButton.addEventListener('mousedown', () => { if(!myUsername){openProfileModal();return;} if(mediaRecorder && mediaRecorder.state==='inactive') { audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; } });
+        window.addEventListener('mouseup', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
+        voiceButton.addEventListener('touchstart', (e) => { e.preventDefault(); if(!myUsername){openProfileModal();return;} audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; });
+        voiceButton.addEventListener('touchend', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
+    }
+
+    socket.on('receive-message', (data) => {
+        if (data.type === 'delete-message') { const el = document.getElementById(data.messageId); if(el) el.remove(); return; }
+        if (data.type === 'ban-user') {
+            document.querySelectorAll(`[data-user-id="${data.targetUserId}"]`).forEach(msg => msg.remove());
+            if (data.targetUserId === myUserId && !isAdmin) applyBanLock();
+            return;
+        }
+        if (data.type === 'unban-all') {
+            if (localStorage.getItem('radio_chat_banned') === 'true') removeBanLock();
+            return;
+        }
+        if (document.getElementById(data.messageId)) return;
+        if (data.message === '[REACTION_FAIRY_MAGIC]') {
+            soundSend.play().catch(e => {});
+            const items = ['❤️', '💖', '🌸', '🌹', '💕', '✨', '🌺'];
+            for (let i = 0; i < 18; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'floating-reaction';
+                    el.innerText = items[Math.floor(Math.random() * items.length)];
+                    el.style.left = (Math.floor(Math.random() * (window.innerWidth - 60)) + 30) + 'px';
+                    el.style.setProperty('--random-x', (Math.random() * 100 - 50) + 'px');
+                    el.style.fontSize = (Math.random() * 12 + 20) + 'px';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 3000);
+                }, i * 80);
+            }
+            return;
+        }
+        const msgEl = document.createElement('div');
+        msgEl.id = data.messageId;
+        msgEl.setAttribute('data-user-id', data.userId);
+        msgEl.style.marginBottom = '8px';
+        msgEl.style.display = 'flex';
+        msgEl.style.flexDirection = 'column';
+        let privateBadge = '';
+        if (data.targetUserId) {
+            msgEl.style.background = 'rgba(142, 68, 173, 0.3)';
+            msgEl.style.borderLeft = '3px solid #ff007f';
+            msgEl.style.padding = '5px 8px';
+            msgEl.style.borderRadius = '6px';
+            const labelText = (data.userId === myUserId) ? `🔒 Πριβέ προς ${data.targetName}` : `🔒 Πριβέ από`;
+            privateBadge = `<span style="color: #ff66b2; font-size: 11px; margin-bottom: 2px;">${labelText}</span>`;
+        }
+        let delBtn = isAdmin ? `<button style="background:#c0392b;color:white;height:18px;padding:0 5px;margin-right:3px;border:none;border-radius:3px;cursor:pointer;font-size:10px;" onclick="socket.emit('send-message',{type:'delete-message',messageId:'${data.messageId}'})">X</button><button style="background:#8e44ad;color:white;height:18px;padding:0 5px;margin-right:5px;border:none;border-radius:3px;cursor:pointer;font-size:9px;font-weight:bold;" onclick="if(confirm('Αποκλεισμός χρήστη ${data.name};')) socket.emit('send-message',{type:'ban-user',targetUserId:'${data.userId}'})">BAN</button>` : '';
+        const safeName = data.name.replace(/'/g, "\\'");
+        const headerRow = `<div style="display:flex; align-items:center; gap:6px;">${delBtn}${renderAvatarHTML(data.avatar)}<strong style="color:${data.color || '#00ffcc'}; cursor: pointer;" title="Πατήστε για Πριβέ" onclick="startPrivateChat('${data.userId}', '${safeName}')">${data.name}:</strong></div>`;
+        if (data.isVoice) {
+            msgEl.innerHTML = `${privateBadge}${headerRow}<audio controls style="max-width:190px;height:30px;margin-top:4px;" src="${data.message}"></audio>`;
+        } else if (data.isImage) {
+            msgEl.innerHTML = `${privateBadge}${headerRow}<img src="${data.message}" style="max-width: 100%; max-height: 170px; border-radius: 8px; margin-top: 5px; border: 1px solid #444; cursor: pointer; align-self: flex-start;" onclick="zoomImage(this.src)" />`;
+        } else {
+            msgEl.innerHTML = `${privateBadge}<div style="display:flex; align-items:flex-start; gap:6px; flex-wrap:wrap;">${delBtn}${renderAvatarHTML(data.avatar)}<strong style="color:${data.color || '#00ffcc'}; cursor: pointer;" onclick="startPrivateChat('${data.userId}', '${safeName}')">${data.name}:</strong> <span style="color: #ffff00; font-style: italic; word-break: break-word;">${linkify(data.message)}</span></div>`;
+        }
+        messagesContainer.appendChild(msgEl);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        if(data.userId !== myUserId) soundReceive.play().catch(e=>'');
+    });
+
 
         voiceButton.addEventListener('mousedown', () => { if(!myUsername){openProfileModal();return;} if(mediaRecorder && mediaRecorder.state==='inactive') { audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; } });
         window.addEventListener('mouseup', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
