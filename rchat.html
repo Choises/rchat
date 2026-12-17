@@ -291,29 +291,61 @@
 <div id="image-viewer-popup" onclick="this.style.display='none'">
     <img id="viewer-img" src="" alt="Μεγέθυνση">
     <div style="position: absolute; top: 15px; right: 20px; color: white; font-size: 24px; font-weight: bold; cursor: pointer;">×</div>
-🎙️ Καλώς ήρθατε στο Live Chat!
-Γράψτε το Όνομα (Nickname) και διαλέξτε εικονίδιο για να γράψετε:
-Επιλέξτε εικονίδιο ή ανεβάστε δικό σας:
+</div>
 
-🎧
-🎤
-🎵
-🔥
-❤️
-⭐
-😎
-🦋
-📷 Φωτογραφία από συσκευή
+<!-- 🖥️ ΚΥΡΙΟ ΠΛΑΙΣΙΟ 728x486 -->
+<div id="chat-wrapper">
 
+    <!-- 🪪 ΠΑΡΑΘΥΡΟ ΕΠΙΛΟΓΗΣ ΟΝΟΜΑΤΟΣ & AVATAR -->
+    <div id="profile-modal">
+        <div class="modal-card">
+            <h3 style="margin: 0 0 8px 0; color: #00ffcc; font-size: 16px;">🎙️ Καλώς ήρθατε στο Live Chat!</h3>
+            <p style="margin: 0 0 10px 0; font-size: 12px; color: #ccc;">Γράψτε το Όνομα (Nickname) και διαλέξτε εικονίδιο για να γράψετε:</p>
+            <input type="text" id="modal-username-input" placeholder="Το όνομά σας..." maxlength="20" style="margin-bottom: 10px; text-align: center; font-weight: bold;">
+            
+            <div style="font-size: 11px; color: #aaa; margin-bottom: 5px;">Επιλέξτε εικονίδιο ή ανεβάστε δικό σας:</div>
+            <div class="avatar-choices" id="avatar-choices">
+                <div class="avatar-opt selected" data-avatar="🎧">🎧</div>
+                <div class="avatar-opt" data-avatar="🎤">🎤</div>
+                <div class="avatar-opt" data-avatar="🎵">🎵</div>
+                <div class="avatar-opt" data-avatar="🔥">🔥</div>
+                <div class="avatar-opt" data-avatar="❤️">❤️</div>
+                <div class="avatar-opt" data-avatar="⭐">⭐</div>
+                <div class="avatar-opt" data-avatar="😎">😎</div>
+                <div class="avatar-opt" data-avatar="🦋">🦋</div>
+            </div>
+            
+            <div style="margin-bottom: 12px;">
+                <input type="file" id="avatar-file-input" accept="image/png, image/jpeg, image/webp" style="display: none;">
+                <button type="button" onclick="document.getElementById('avatar-file-input').click()" style="background: #2c3e50; color: #00ffcc; border: 1px solid #00ffcc; border-radius: 5px; padding: 4px 10px; font-size: 11px; cursor: pointer;">📷 Φωτογραφία από συσκευή</button>
+                <div id="custom-avatar-preview" style="margin-top: 6px; display: none; justify-content: center;"></div>
+            </div>
 
-ΕΙΣΟΔΟΣ ΣΤΟ CHAT
+            <button type="button" onclick="saveUserProfile()" style="background: #00ffcc; color: #000; border: none; border-radius: 5px; padding: 8px 20px; font-weight: bold; font-size: 13px; cursor: pointer; width: 100%; box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);">ΕΙΣΟΔΟΣ ΣΤΟ CHAT</button>
+        </div>
+    </div>
 
+    <!-- 📻 ΕΠΑΝΩ ΜΠΑΡΑ: LIVE RADIO PLAYER & ADMIN UNBAN -->
+    <div id="top-radio-bar">
+        <div class="radio-controls">
+            <button type="button" id="radio-play-btn" title="Αναπαραγωγή / Παύση Ραδιοφώνου"><i class="fas fa-play"></i></button>
+            <span id="radio-status-text" style="font-size: 12px; font-weight: bold; color: #00ffcc; letter-spacing: 0.5px;">📻 LIVE RADIO (Πατήστε Play)</span>
+            <input type="range" id="radio-volume" min="0" max="1" step="0.05" value="0.8" title="Ένταση Ήχου">
+            <audio id="live-radio-audio" preload="none" src="https://rcast.net"></audio>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <div id="admin-unban-container"></div>
+            <button type="button" onclick="openProfileModal()" title="Αλλαγή Ονόματος / Εικονιδίου" style="background: rgba(0, 255, 204, 0.15); color: #00ffcc; border: 1px solid rgba(0, 255, 204, 0.4); border-radius: 4px; padding: 3px 8px; font-size: 11px; font-weight: bold; cursor: pointer;">👤 Προφίλ</button>
+        </div>
+    </div>
 
-📻 LIVE RADIO (Πατήστε Play)
-👤 Προφίλ
+    <!-- 📐 ΚΥΡΙΟ ΣΩΜΑ: ΑΡΙΣΤΕΡΑ ΜΗΝΥΜΑΤΑ + ΔΕΞΙΑ ΧΡΗΣΤΕΣ -->
+    <div id="main-body">
+        <div id="left-chat-column">
+            <div id="chat-messages">
+                <div id="connection-status" style="color: #aaa; text-align: center; font-style: italic; font-size: 13px; margin-bottom: 12px;">Σύνδεση...</div>
+            </div>
 
-
-Σύνδεση...
 <!-- 🖼️ ΠΑΡΑΘΥΡΟ GIF -->
             <div id="gif-popup-panel">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px solid #333; padding-bottom: 3px;">
@@ -485,156 +517,174 @@
                 ctx.drawImage(img, 0, 0, 64, 64);
                 myAvatar = canvas.toDataURL('image/jpeg', 0.8);
                 document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
-                const prev = document.getElementById('custom-avatar-preview');
-prev.innerHTML = <img src="${myAvatar}" style="width:40px;height:40px;border-radius:50%;border:2px solid #00ffcc;">;
-prev.style.display = 'flex';
-};
-img.src = e.target.result;
-};
-reader.readAsDataURL(file);
-});
-// 🔒 Ζητάει υποχρεωτικά όνομα αν κάποιος πάει να γράψει χωρίς να έχει βάλει
-messageInput.addEventListener('focus', () => {
-if (!myUsername) {
-messageInput.blur();
-openProfileModal();
-}
-});
-// 🔒 ΠΡΙΒΕ & BAN / UNBAN
-let privateTargetId = null;
-let privateTargetName = null;
-function startPrivateChat(targetId, targetName) {
-if (targetId === myUserId) return;
-if (!myUsername) { openProfileModal(); return; }
-privateTargetId = targetId;
-privateTargetName = targetName;
-document.getElementById('private-target-label').innerText = 🔒 Πριβέ προς: ${targetName};
-document.getElementById('private-mode-bar').style.display = 'flex';
-messageInput.placeholder = Πριβέ μήνυμα σε ${targetName}...;
-messageInput.focus();
-}
-function cancelPrivateChat() {
-privateTargetId = null;
-privateTargetName = null;
-document.getElementById('private-mode-bar').style.display = 'none';
-messageInput.placeholder = myUsername ? Γράψτε μήνυμα ως ${myUsername}... : 'Γράψτε μήνυμα...';
-}
-if (isAdmin) {
-document.getElementById('admin-unban-container').innerHTML = <button type="button" style="background: #27ae60; color: white; border: none; border-radius: 4px; padding: 3px 8px; font-size: 10px; font-weight: bold; cursor: pointer;" onclick="if(confirm('Ξεμπλοκάρισμα όλων;')) socket.emit('send-message', { type: 'unban-all' })">🔓 UNBAN ALL</button>;
-}
-function applyBanLock() {
-localStorage.setItem('radio_chat_banned', 'true');
-statusContainer.innerHTML = '🚫 Έχετε αποκλειστεί από το Chat!';
-statusContainer.style.color = '#ff3333';
-messageInput.disabled = true;
-sendButton.disabled = true;
-voiceButton.disabled = true;
-if (uploadImgButton) uploadImgButton.disabled = true;
-}
-function removeBanLock() {
-localStorage.removeItem('radio_chat_banned');
-statusContainer.innerHTML = '🟢 Live Chat Συνδέθηκε!';
-statusContainer.style.color = '#2ecc71';
-messageInput.disabled = false;
-sendButton.disabled = false;
-if (uploadImgButton) uploadImgButton.disabled = false;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) voiceButton.disabled = false;
-}
-if (localStorage.getItem('radio_chat_banned') === 'true' && !isAdmin) applyBanLock();
-let mediaRecorder = null; let audioChunks = [];
-function renderAvatarHTML(avatarStr) {
-if (avatarStr && avatarStr.startsWith('data:image')) {
-return <img src="${avatarStr}" class="user-avatar-badge">;
-}
-return <span class="user-avatar-badge">${avatarStr || '🎧'}</span>;
-}
-// 👥 ΕΝΗΜΕΡΩΣΗ ΔΕΞΙΑΣ ΛΙΣΤΑΣ ΧΡΗΣΤΩΝ
-let lastUserCount = 0;
-socket.on('user-list', (users) => {
-const listEl = document.getElementById('users-list');
-const counterEl = document.getElementById('user-counter');
-if (counterEl) counterEl.innerText = users.length;
-if (users.length > lastUserCount && lastUserCount !== 0) {
-soundJoin.play().catch(e => {});
-}
-lastUserCount = users.length;
-if (!listEl) return;
-listEl.innerHTML = '';
-users.forEach(u => {
-const item = document.createElement('div');
-item.className = 'user-list-item';
-const crown = u.isAdmin ? '👑 ' : '';
-const safeName = u.name.replace(/'/g, "\'");
-item.innerHTML = ${renderAvatarHTML(u.avatar)}<span style="color: ${u.color}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${crown}${u.name}</span>;
-item.title = u.userId === myUserId ? "Εσείς" : "Πατήστε για Πριβέ Μήνυμα";
-item.onclick = () => startPrivateChat(u.userId, safeName);
-listEl.appendChild(item);
-});
-});
-function linkify(text) {
-var urlPattern = /(\b(https?|ftp|file)://[-A-Z0-9+&@#/%?=~|!:,.;]*[-A-Z0-9+&@#/%=~|])/ig;
-return text.replace(urlPattern, function(url) {
-var u = url.toLowerCase();
-if (u.includes('.jpg') || u.includes('.jpeg') || u.includes('.png') || u.includes('.gif') || u.includes('.webp')) {
-return '';
-}
-var videoId = "";
-var regExp = /^.(youtu.be/|v/|u/\w/|embed/|watch?v=|&v=|shorts/)([^#&?]).*/;
-var match = url.match(regExp);
-if (match && match[2] && match[2].length === 11) videoId = match[2];
-if (videoId && videoId.length === 11) {
-var uniqueId = 'yt_' + Math.random().toString(36).substr(2, 9);
-var thumbUrl = "youtube.com" + videoId + "/hqdefault.jpg";
-return '' +
-'' +
-'' +
-'' +
-'' +
-'';
-}
-return '' + url + '';
-});
-}
-function embedYoutubeVideo(vId, elementId) {
-var previewBox = document.getElementById(elementId);
-if (previewBox) {
-var iframeUrl = "youtube-nocookie.com" + vId + "?autoplay=1&playsinline=1";
-previewBox.innerHTML = '';
-previewBox.style.cursor = "default";
-previewBox.removeAttribute("onclick");
-}
-}
-socket.on('connect', () => {
-syncUserWithServer();
-if (localStorage.getItem('radio_chat_banned') === 'true' && !isAdmin) { applyBanLock(); return; }
-statusContainer.innerHTML = '🟢 Live Chat Συνδέθηκε!';
-statusContainer.style.color = '#2ecc71';
-messageInput.disabled = false;
-sendButton.disabled = false;
-if (uploadImgButton) uploadImgButton.disabled = false;
-if (myUsername) messageInput.placeholder = Γράψτε μήνυμα ως ${myUsername}...;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { voiceButton.disabled = false; setupVoiceRecording(); }
-});
-function setupVoiceRecording() {
-navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-mediaRecorder = new MediaRecorder(stream);
-mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-mediaRecorder.onstop = () => {
-if (!myUsername) { openProfileModal(); return; }
-const audioBlob = new Blob(audioChunks, { type: 'audio/webm' }); audioChunks = [];
-const reader = new FileReader(); reader.readAsDataURL(audioBlob);
-reader.onloadend = () => socket.emit('send-message', { isVoice: true, messageId: 'msg_'+Math.random().toString(36).substr(2,9), name: myUsername, avatar: myAvatar, message: reader.result, color: userColor, userId: myUserId, targetUserId: privateTargetId, targetName: privateTargetName });
-};
-}).catch(err => console.log(err));
-voiceButton.addEventListener('mousedown', () => { if(!myUsername){openProfileModal();return;} if(mediaRecorder && mediaRecorder.state==='inactive') { audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; } });
-window.addEventListener('mouseup', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
-voiceButton.addEventListener('touchstart', (e) => { e.preventDefault(); if(!myUsername){openProfileModal();return;} audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; });
-voiceButton.addEventListener('touchend', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
-}
-socket.on('receive-message', (data) => {
-if (data.type === 'delete-message') { const el = document.getElementById(data.messageId); if(el) el.remove(); return; }
-if (data.type === 'ban-user') {
-document.querySelectorAll([data-user-id="${data.targetUserId}"]).forEach(msg => msg.remove());
+                               const prev = document.getElementById('custom-avatar-preview');
+                prev.innerHTML = `<img src="${myAvatar}" style="width:40px;height:40px;border-radius:50%;border:2px solid #00ffcc;">`;
+                prev.style.display = 'flex';
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // 🔒 Ζητάει υποχρεωτικά όνομα αν κάποιος πάει να γράψει χωρίς να έχει βάλει
+    messageInput.addEventListener('focus', () => {
+        if (!myUsername) {
+            messageInput.blur();
+            openProfileModal();
+        }
+    });
+
+    // 🔒 ΠΡΙΒΕ & BAN / UNBAN
+    let privateTargetId = null;
+    let privateTargetName = null;
+
+    function startPrivateChat(targetId, targetName) {
+        if (targetId === myUserId) return;
+        if (!myUsername) { openProfileModal(); return; }
+        privateTargetId = targetId;
+        privateTargetName = targetName;
+        document.getElementById('private-target-label').innerText = `🔒 Πριβέ προς: ${targetName}`;
+        document.getElementById('private-mode-bar').style.display = 'flex';
+        messageInput.placeholder = `Πριβέ μήνυμα σε ${targetName}...`;
+        messageInput.focus();
+    }
+
+    function cancelPrivateChat() {
+        privateTargetId = null;
+        privateTargetName = null;
+        document.getElementById('private-mode-bar').style.display = 'none';
+        messageInput.placeholder = myUsername ? `Γράψτε μήνυμα ως ${myUsername}...` : 'Γράψτε μήνυμα...';
+    }
+
+    if (isAdmin) {
+        document.getElementById('admin-unban-container').innerHTML = `<button type="button" style="background: #27ae60; color: white; border: none; border-radius: 4px; padding: 3px 8px; font-size: 10px; font-weight: bold; cursor: pointer;" onclick="if(confirm('Ξεμπλοκάρισμα όλων;')) socket.emit('send-message', { type: 'unban-all' })">🔓 UNBAN ALL</button>`;
+    }
+
+    function applyBanLock() {
+        localStorage.setItem('radio_chat_banned', 'true');
+        statusContainer.innerHTML = '🚫 Έχετε αποκλειστεί από το Chat!';
+        statusContainer.style.color = '#ff3333';
+        messageInput.disabled = true;
+        sendButton.disabled = true;
+        voiceButton.disabled = true;
+        if (uploadImgButton) uploadImgButton.disabled = true;
+    }
+
+    function removeBanLock() {
+        localStorage.removeItem('radio_chat_banned');
+        statusContainer.innerHTML = '🟢 Live Chat Συνδέθηκε!';
+        statusContainer.style.color = '#2ecc71';
+        messageInput.disabled = false;
+        sendButton.disabled = false;
+        if (uploadImgButton) uploadImgButton.disabled = false;
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) voiceButton.disabled = false;
+    }
+
+    if (localStorage.getItem('radio_chat_banned') === 'true' && !isAdmin) applyBanLock();
+
+    let mediaRecorder = null; let audioChunks = [];
+
+    function renderAvatarHTML(avatarStr) {
+        if (avatarStr && avatarStr.startsWith('data:image')) {
+            return `<img src="${avatarStr}" class="user-avatar-badge">`;
+        }
+        return `<span class="user-avatar-badge">${avatarStr || '🎧'}</span>`;
+    }
+
+    // 👥 ΕΝΗΜΕΡΩΣΗ ΔΕΞΙΑΣ ΛΙΣΤΑΣ ΧΡΗΣΤΩΝ
+    let lastUserCount = 0;
+    socket.on('user-list', (users) => {
+        const listEl = document.getElementById('users-list');
+        const counterEl = document.getElementById('user-counter');
+        if (counterEl) counterEl.innerText = users.length;
+        if (users.length > lastUserCount && lastUserCount !== 0) {
+            soundJoin.play().catch(e => {});
+        }
+        lastUserCount = users.length;
+
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        users.forEach(u => {
+            const item = document.createElement('div');
+            item.className = 'user-list-item';
+            const crown = u.isAdmin ? '👑 ' : '';
+            const safeName = u.name.replace(/'/g, "\\'");
+            item.innerHTML = `${renderAvatarHTML(u.avatar)}<span style="color: ${u.color}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${crown}${u.name}</span>`;
+            item.title = u.userId === myUserId ? "Εσείς" : "Πατήστε για Πριβέ Μήνυμα";
+            item.onclick = () => startPrivateChat(u.userId, safeName);
+            listEl.appendChild(item);
+        });
+    });
+
+    function linkify(text) {
+        var urlPattern = /(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/ig;
+        return text.replace(urlPattern, function(url) {
+            var u = url.toLowerCase();
+            if (u.includes('.jpg') || u.includes('.jpeg') || u.includes('.png') || u.includes('.gif') || u.includes('.webp')) {
+                return '<img src="' + url + '" style="max-width: 100%; max-height: 150px; border-radius: 8px; display: block; margin-top: 5px; border: 1px solid #333; cursor: pointer;" onclick="zoomImage(this.src)" alt="Εικόνα Chat" />';
+            } 
+            var videoId = "";
+            var regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|shorts\/)([^#\&\?]*).*/;
+            var match = url.match(regExp);
+            if (match && match[2] && match[2].length === 11) videoId = match[2];
+            if (videoId && videoId.length === 11) {
+                var uniqueId = 'yt_' + Math.random().toString(36).substr(2, 9);
+                var thumbUrl = "https://youtube.com" + videoId + "/hqdefault.jpg";
+                return '<div class="yt-preview-box" id="' + uniqueId + '" style="margin-top: 8px; position: relative; border-radius: 8px; overflow: hidden; border: 1px solid rgba(0, 255, 204, 0.4); box-shadow: 0 0 10px rgba(0, 255, 204, 0.2); cursor: pointer; max-width: 100%; width: 100%; aspect-ratio: 4/3;" onclick="embedYoutubeVideo(\'' + videoId + '\', \'' + uniqueId + '\')">' +
+                            '<img src="' + thumbUrl + '" style="width: 100%; height: 100%; display: block; object-fit: cover;">' +
+                            '<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 2px solid #00ffcc; box-shadow: 0 0 12px #00ffcc;">' +
+                                '<i class="fas fa-play" style="color: #00ffcc; font-size: 14px; margin-left: 3px;"></i>' +
+                            '</div>' +
+                        '</div>';
+            }
+            return '<a href="' + url + '" target="_blank" style="color: #00ffcc; text-decoration: underline; font-weight: bold;">' + url + '</a>';
+        });
+    }
+
+    function embedYoutubeVideo(vId, elementId) {
+        var previewBox = document.getElementById(elementId);
+        if (previewBox) {
+            var iframeUrl = "https://youtube-nocookie.com" + vId + "?autoplay=1&playsinline=1";
+            previewBox.innerHTML = '<iframe src="' + iframeUrl + '" style="width: 100%; height: 100%; border: none; display: block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+            previewBox.style.cursor = "default";
+            previewBox.removeAttribute("onclick");
+        }
+    }
+
+    socket.on('connect', () => {
+        syncUserWithServer();
+        if (localStorage.getItem('radio_chat_banned') === 'true' && !isAdmin) { applyBanLock(); return; }
+        statusContainer.innerHTML = '🟢 Live Chat Συνδέθηκε!'; 
+        statusContainer.style.color = '#2ecc71';
+        messageInput.disabled = false; 
+        sendButton.disabled = false;
+        if (uploadImgButton) uploadImgButton.disabled = false;
+        if (myUsername) messageInput.placeholder = `Γράψτε μήνυμα ως ${myUsername}...`;
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { voiceButton.disabled = false; setupVoiceRecording(); }
+    });
+
+    function setupVoiceRecording() {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+            mediaRecorder.onstop = () => {
+                if (!myUsername) { openProfileModal(); return; }
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' }); audioChunks = [];
+                const reader = new FileReader(); reader.readAsDataURL(audioBlob);
+                reader.onloadend = () => socket.emit('send-message', { isVoice: true, messageId: 'msg_'+Math.random().toString(36).substr(2,9), name: myUsername, avatar: myAvatar, message: reader.result, color: userColor, userId: myUserId, targetUserId: privateTargetId, targetName: privateTargetName });
+            };
+        }).catch(err => console.log(err));
+
+        voiceButton.addEventListener('mousedown', () => { if(!myUsername){openProfileModal();return;} if(mediaRecorder && mediaRecorder.state==='inactive') { audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; } });
+        window.addEventListener('mouseup', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
+        voiceButton.addEventListener('touchstart', (e) => { e.preventDefault(); if(!myUsername){openProfileModal();return;} audioChunks=[]; mediaRecorder.start(); voiceButton.style.background='#f1c40f'; });
+        voiceButton.addEventListener('touchend', () => { if(mediaRecorder && mediaRecorder.state==='recording') { mediaRecorder.stop(); voiceButton.style.background='#c0392b'; } });
+    }
+
+    socket.on('receive-message', (data) => {
+        if (data.type === 'delete-message') { const el = document.getElementById(data.messageId); if(el) el.remove(); return; }
+        if (data.type === 'ban-user') {
+            document.querySelectorAll(`[data-user-id="${data.targetUserId}"]`).forEach(msg => msg.remove());
 if (data.targetUserId === myUserId && !isAdmin) applyBanLock();
 return;
 }
